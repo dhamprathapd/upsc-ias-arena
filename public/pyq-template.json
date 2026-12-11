@@ -1,0 +1,18 @@
+[
+  {
+    "year": 2024,
+    "paper": "gs1",
+    "q": "SAMPLE ROW (not a real UPSC question). Replace with the question text. For English + Tamil use [\"English text\", \"Tamil text\"].",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "answer": "B",
+    "explain": "Optional explanation. Use the official UPSC answer key for the answer."
+  },
+  {
+    "year": 2024,
+    "paper": "csat",
+    "q": ["SAMPLE ROW (not a real UPSC question).", "மாதிரி வரி (உண்மையான UPSC வினா அல்ல)."],
+    "options": ["10", "20", "30", "40"],
+    "answer": "C",
+    "explain": ["Optional explanation.", "விருப்ப விளக்கம்."]
+  }
+]

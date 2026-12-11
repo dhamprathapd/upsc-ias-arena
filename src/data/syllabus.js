@@ -16,8 +16,17 @@ export const SUBJECTS = {
 export const PAPERS = [
   {
     id: 'pre1', t: ['Prelims – GS Paper I', 'முதல்நிலைத் தேர்வு – பொது அறிவு தாள் I'],
-    info: ['100 questions · 200 marks · 2 hours · one-third negative marking', '100 வினாக்கள் · 200 மதிப்பெண் · 2 மணி நேரம் · தவறான விடைக்கு மூன்றில் ஒரு பங்கு கழிவு'],
+    info: ['100 questions, 200 marks, 2 hours, one-third negative marking', '100 வினாக்கள், 200 மதிப்பெண், 2 மணி நேரம், தவறான விடைக்கு மூன்றில் ஒரு பங்கு கழிவு'],
+    // Study order, not the order printed in the notification: Polity comes first because it has full lessons.
     nodes: [
+      { id: 'pre-polity', t: ['Indian Polity and Governance', 'இந்திய அரசியலமைப்பு மற்றும் ஆளுகை'], read: 'Laxmikanth – Indian Polity, NCERT Class 11 – Indian Constitution at Work',
+        pts: [
+          ['Making of the Constitution, Preamble, salient features', 'அரசியலமைப்பு உருவாக்கம், முகவுரை, சிறப்பம்சங்கள்'],
+          ['Fundamental Rights, Directive Principles, Fundamental Duties', 'அடிப்படை உரிமைகள், அரசு நெறிமுறைக் கோட்பாடுகள், அடிப்படைக் கடமைகள்'],
+          ['Union and State executive, Parliament and State Legislatures', 'மத்திய மற்றும் மாநில நிர்வாகம், நாடாளுமன்றம் மற்றும் சட்டமன்றங்கள்'],
+          ['Judiciary, constitutional and statutory bodies', 'நீதித்துறை, அரசியலமைப்பு மற்றும் சட்டப்பூர்வ அமைப்புகள்'],
+          ['Panchayati Raj, public policy, rights issues', 'பஞ்சாயத்து ராஜ், பொதுக் கொள்கை, உரிமைப் பிரச்சினைகள்'],
+        ] },
       { id: 'pre-history', t: ['History of India and the Indian National Movement', 'இந்திய வரலாறு மற்றும் இந்திய தேசிய இயக்கம்'], read: 'NCERT History (Class 6–12), Spectrum – A Brief History of Modern India',
         pts: [
           ['Ancient India: Indus Valley, Vedic age, Mauryas, Guptas, Sangam age', 'பண்டைய இந்தியா: சிந்துவெளி, வேத காலம், மௌரியர், குப்தர், சங்க காலம்'],
@@ -33,14 +42,6 @@ export const PAPERS = [
           ['Economic geography: agriculture, minerals, industries, transport', 'பொருளாதாரப் புவியியல்: வேளாண்மை, கனிமங்கள், தொழில்கள், போக்குவரத்து'],
           ['Human geography: population, migration, settlements', 'மானிடப் புவியியல்: மக்கள்தொகை, இடப்பெயர்வு, குடியிருப்புகள்'],
           ['Map work: places in news, straits, passes, national parks', 'வரைபடப் பயிற்சி: செய்திகளில் இடம்பெறும் இடங்கள், நீரிணைகள், கணவாய்கள், தேசியப் பூங்காக்கள்'],
-        ] },
-      { id: 'pre-polity', t: ['Indian Polity and Governance', 'இந்திய அரசியலமைப்பு மற்றும் ஆளுகை'], read: 'Laxmikanth – Indian Polity, NCERT Class 11 – Indian Constitution at Work',
-        pts: [
-          ['Making of the Constitution, Preamble, salient features', 'அரசியலமைப்பு உருவாக்கம், முகவுரை, சிறப்பம்சங்கள்'],
-          ['Fundamental Rights, Directive Principles, Fundamental Duties', 'அடிப்படை உரிமைகள், அரசு நெறிமுறைக் கோட்பாடுகள், அடிப்படைக் கடமைகள்'],
-          ['Union and State executive, Parliament and State Legislatures', 'மத்திய மற்றும் மாநில நிர்வாகம், நாடாளுமன்றம் மற்றும் சட்டமன்றங்கள்'],
-          ['Judiciary, constitutional and statutory bodies', 'நீதித்துறை, அரசியலமைப்பு மற்றும் சட்டப்பூர்வ அமைப்புகள்'],
-          ['Panchayati Raj, public policy, rights issues', 'பஞ்சாயத்து ராஜ், பொதுக் கொள்கை, உரிமைப் பிரச்சினைகள்'],
         ] },
       { id: 'pre-eco', t: ['Economic and Social Development', 'பொருளாதார மற்றும் சமூக மேம்பாடு'], read: 'NCERT Economics (Class 9–12), Economic Survey, Union Budget summary',
         pts: [
@@ -76,7 +77,7 @@ export const PAPERS = [
   },
   {
     id: 'csat', t: ['Prelims – Paper II (CSAT)', 'முதல்நிலைத் தேர்வு – தாள் II (CSAT)'],
-    info: ['80 questions · 200 marks · 2 hours · qualifying at 33%', '80 வினாக்கள் · 200 மதிப்பெண் · 2 மணி நேரம் · தகுதி பெற 33%'],
+    info: ['80 questions, 200 marks, 2 hours, qualifying at 33%', '80 வினாக்கள், 200 மதிப்பெண், 2 மணி நேரம், தகுதி பெற 33%'],
     nodes: [
       { id: 'csat-comp', t: ['Comprehension', 'பத்தி புரிதல்'], read: 'Previous year CSAT papers, newspaper editorials',
         pts: [
@@ -116,7 +117,7 @@ export const PAPERS = [
   },
   {
     id: 'gs1', mains: true, t: ['Mains – GS 1', 'முதன்மைத் தேர்வு – பொது அறிவு 1'],
-    info: ['250 marks · 3 hours · heritage, history, society, geography', '250 மதிப்பெண் · 3 மணி நேரம் · பண்பாடு, வரலாறு, சமூகம், புவியியல்'],
+    info: ['250 marks, 3 hours, heritage, history, society, geography', '250 மதிப்பெண், 3 மணி நேரம், பண்பாடு, வரலாறு, சமூகம், புவியியல்'],
     nodes: [
       { id: 'gs1-culture', t: ['Indian Heritage and Culture', 'இந்தியப் பாரம்பரியம் மற்றும் பண்பாடு'], read: 'NCERT Class 11 – An Introduction to Indian Art, Nitin Singhania – Indian Art and Culture',
         pts: [
@@ -152,7 +153,7 @@ export const PAPERS = [
   },
   {
     id: 'gs2', mains: true, t: ['Mains – GS 2', 'முதன்மைத் தேர்வு – பொது அறிவு 2'],
-    info: ['250 marks · 3 hours · polity, governance, social justice, international relations', '250 மதிப்பெண் · 3 மணி நேரம் · அரசியலமைப்பு, ஆளுகை, சமூக நீதி, பன்னாட்டு உறவுகள்'],
+    info: ['250 marks, 3 hours, polity, governance, social justice, international relations', '250 மதிப்பெண், 3 மணி நேரம், அரசியலமைப்பு, ஆளுகை, சமூக நீதி, பன்னாட்டு உறவுகள்'],
     nodes: [
       { id: 'gs2-const', t: ['Constitution and Polity', 'அரசியலமைப்பு மற்றும் அரசியல் அமைப்பு'], read: 'Laxmikanth – Indian Polity, important Supreme Court judgments',
         pts: [
@@ -181,7 +182,7 @@ export const PAPERS = [
   },
   {
     id: 'gs3', mains: true, t: ['Mains – GS 3', 'முதன்மைத் தேர்வு – பொது அறிவு 3'],
-    info: ['250 marks · 3 hours · economy, agriculture, science, environment, security', '250 மதிப்பெண் · 3 மணி நேரம் · பொருளாதாரம், வேளாண்மை, அறிவியல், சுற்றுச்சூழல், பாதுகாப்பு'],
+    info: ['250 marks, 3 hours, economy, agriculture, science, environment, security', '250 மதிப்பெண், 3 மணி நேரம், பொருளாதாரம், வேளாண்மை, அறிவியல், சுற்றுச்சூழல், பாதுகாப்பு'],
     nodes: [
       { id: 'gs3-eco', t: ['Indian Economy', 'இந்தியப் பொருளாதாரம்'], read: 'Economic Survey, Union Budget, NCERT Class 11 – Indian Economic Development',
         pts: [
@@ -222,7 +223,7 @@ export const PAPERS = [
   },
   {
     id: 'gs4', mains: true, t: ['Mains – GS 4 (Ethics)', 'முதன்மைத் தேர்வு – பொது அறிவு 4 (அறவியல்)'],
-    info: ['250 marks · 3 hours · theory questions and case studies', '250 மதிப்பெண் · 3 மணி நேரம் · கோட்பாட்டு வினாக்கள் மற்றும் சூழல் ஆய்வுகள்'],
+    info: ['250 marks, 3 hours, theory questions and case studies', '250 மதிப்பெண், 3 மணி நேரம், கோட்பாட்டு வினாக்கள் மற்றும் சூழல் ஆய்வுகள்'],
     nodes: [
       { id: 'gs4-basics', t: ['Ethics, Human Interface and Attitude', 'அறம், மனித உறவுகள் மற்றும் மனப்பான்மை'], read: 'Lexicon for Ethics, ARC report – Ethics in Governance',
         pts: [
@@ -256,7 +257,7 @@ export const PAPERS = [
   },
   {
     id: 'essay', mains: true, t: ['Mains – Essay', 'முதன்மைத் தேர்வு – கட்டுரை'],
-    info: ['250 marks · 3 hours · two essays of about 1000 to 1200 words each', '250 மதிப்பெண் · 3 மணி நேரம் · சுமார் 1000 முதல் 1200 சொற்கள் கொண்ட இரண்டு கட்டுரைகள்'],
+    info: ['250 marks, 3 hours, two essays of about 1000 to 1200 words each', '250 மதிப்பெண், 3 மணி நேரம், சுமார் 1000 முதல் 1200 சொற்கள் கொண்ட இரண்டு கட்டுரைகள்'],
     nodes: [
       { id: 'essay-method', t: ['How to write a UPSC essay', 'UPSC கட்டுரை எழுதும் முறை'], read: 'Previous year essay papers, topper essay copies',
         pts: [
@@ -273,3 +274,35 @@ export const PAPERS = [
 export const OPTIONALS = ['Agriculture', 'Animal Husbandry and Veterinary Science', 'Anthropology', 'Botany', 'Chemistry', 'Civil Engineering', 'Commerce and Accountancy', 'Economics', 'Electrical Engineering', 'Geography', 'Geology', 'History', 'Law', 'Management', 'Mathematics', 'Mechanical Engineering', 'Medical Science', 'Philosophy', 'Physics', 'Political Science and International Relations', 'Psychology', 'Public Administration', 'Sociology', 'Statistics', 'Zoology', 'Tamil Literature', 'English Literature', 'Other language literature']
 
 export const ALL_NODES = PAPERS.flatMap((p) => p.nodes.map((n) => ({ ...n, paper: p.id })))
+
+// The "Books" line of each topic in Tamil. Titles of books stay as they are printed on the book.
+export const READ_TA = {
+  'Laxmikanth – Indian Polity, NCERT Class 11 – Indian Constitution at Work': 'லக்ஷ்மிகாந்த் – Indian Polity, NCERT 11-ஆம் வகுப்பு – Indian Constitution at Work',
+  'NCERT History (Class 6–12), Spectrum – A Brief History of Modern India': 'NCERT வரலாறு (6–12 வகுப்புகள்), Spectrum – A Brief History of Modern India',
+  'NCERT Geography (Class 6–12), a good school atlas': 'NCERT புவியியல் (6–12 வகுப்புகள்), ஒரு நல்ல பள்ளி நிலப்படத் தொகுப்பு',
+  'NCERT Economics (Class 9–12), Economic Survey, Union Budget summary': 'NCERT பொருளியல் (9–12 வகுப்புகள்), பொருளாதார ஆய்வறிக்கை, மத்திய பட்ஜெட் சுருக்கம்',
+  'NCERT Biology Class 12 (ecology units), Shankar IAS – Environment': 'NCERT உயிரியல் 12-ஆம் வகுப்பு (சூழலியல் பாடங்கள்), Shankar IAS – Environment',
+  'NCERT Science (Class 6–10), newspaper science pages': 'NCERT அறிவியல் (6–10 வகுப்புகள்), செய்தித்தாள்களின் அறிவியல் பக்கங்கள்',
+  'One national newspaper daily, PIB, a monthly current affairs compilation': 'தினமும் ஒரு தேசிய செய்தித்தாள், PIB, மாதாந்திர நடப்பு நிகழ்வுத் தொகுப்பு',
+  'Previous year CSAT papers, newspaper editorials': 'முந்தைய ஆண்டு CSAT வினாத்தாள்கள், செய்தித்தாள் தலையங்கங்கள்',
+  'Previous year CSAT papers, any standard reasoning book': 'முந்தைய ஆண்டு CSAT வினாத்தாள்கள், தர்க்க அறிவுக்கான ஏதேனும் ஒரு தரமான நூல்',
+  'NCERT Maths (Class 8–10), previous year CSAT papers': 'NCERT கணிதம் (8–10 வகுப்புகள்), முந்தைய ஆண்டு CSAT வினாத்தாள்கள்',
+  'Previous year CSAT papers': 'முந்தைய ஆண்டு CSAT வினாத்தாள்கள்',
+  'NCERT Class 11 – An Introduction to Indian Art, Nitin Singhania – Indian Art and Culture': 'NCERT 11-ஆம் வகுப்பு – An Introduction to Indian Art, Nitin Singhania – Indian Art and Culture',
+  'Spectrum – Modern India, NCERT Class 12 – Politics in India since Independence, NCERT world history chapters': 'Spectrum – Modern India, NCERT 12-ஆம் வகுப்பு – Politics in India since Independence, NCERT உலக வரலாற்றுப் பாடங்கள்',
+  'NCERT Sociology (Class 11–12)': 'NCERT சமூகவியல் (11–12 வகுப்புகள்)',
+  'NCERT Class 11 – Fundamentals of Physical Geography, G.C. Leong': 'NCERT 11-ஆம் வகுப்பு – Fundamentals of Physical Geography, G.C. Leong',
+  'Laxmikanth – Indian Polity, important Supreme Court judgments': 'லக்ஷ்மிகாந்த் – Indian Polity, முக்கிய உச்ச நீதிமன்றத் தீர்ப்புகள்',
+  'ARC reports (summaries), government scheme documents, Yojana magazine': 'ARC அறிக்கைகள் (சுருக்கங்கள்), அரசுத் திட்ட ஆவணங்கள், யோஜனா இதழ்',
+  'MEA website, newspaper editorials': 'வெளியுறவு அமைச்சக (MEA) இணையதளம், செய்தித்தாள் தலையங்கங்கள்',
+  'Economic Survey, Union Budget, NCERT Class 11 – Indian Economic Development': 'பொருளாதார ஆய்வறிக்கை, மத்திய பட்ஜெட், NCERT 11-ஆம் வகுப்பு – Indian Economic Development',
+  'Economic Survey agriculture chapter, Kurukshetra magazine': 'பொருளாதார ஆய்வறிக்கையின் வேளாண்மைப் பகுதி, குருக்ஷேத்ரா இதழ்',
+  'Newspaper science pages, ISRO and DST websites': 'செய்தித்தாள்களின் அறிவியல் பக்கங்கள், ISRO மற்றும் DST இணையதளங்கள்',
+  'Shankar IAS – Environment, NDMA guidelines (summaries)': 'Shankar IAS – Environment, NDMA வழிகாட்டுதல்கள் (சுருக்கங்கள்)',
+  'MHA annual report (summary), newspaper editorials': 'உள்துறை அமைச்சக (MHA) ஆண்டறிக்கை (சுருக்கம்), செய்தித்தாள் தலையங்கங்கள்',
+  'Lexicon for Ethics, ARC report – Ethics in Governance': 'Lexicon for Ethics, ARC அறிக்கை – Ethics in Governance',
+  'Lexicon for Ethics, previous year GS 4 papers': 'Lexicon for Ethics, முந்தைய ஆண்டு GS 4 வினாத்தாள்கள்',
+  'Lexicon for Ethics, quotes of thinkers from previous papers': 'Lexicon for Ethics, முந்தைய வினாத்தாள்களில் வந்த சிந்தனையாளர்களின் மேற்கோள்கள்',
+  'ARC report – Ethics in Governance, previous year case studies': 'ARC அறிக்கை – Ethics in Governance, முந்தைய ஆண்டு சூழல் ஆய்வுகள்',
+  'Previous year essay papers, topper essay copies': 'முந்தைய ஆண்டு கட்டுரைத் தாள்கள், முதலிடம் பெற்றவர்களின் கட்டுரை நகல்கள்',
+}

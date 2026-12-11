@@ -1,16 +1,19 @@
 {
   "name": "upsc-ias-arena",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node scripts/check-bank.mjs"
+    "test": "node scripts/check-bank.mjs && node scripts/check-logic.mjs && node scripts/check-news.mjs && node scripts/check-text.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/anek-tamil": "^5.3.1",
+    "@fontsource-variable/literata": "^5.3.1",
     "@supabase/supabase-js": "^2.45.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

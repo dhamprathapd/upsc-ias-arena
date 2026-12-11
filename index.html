@@ -3,9 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>IAS Arena – UPSC CSE 2028</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#E6ECE3" />
+    <meta name="description" content="Syllabus-based learning, practice and tests for the UPSC Civil Services Examination, in English and Tamil." />
+    <title>IAS Arena: UPSC Civil Services 2028</title>
+    <script>
+      // set the colours before the page is drawn, so a night-time reader never gets a bright flash
+      try {
+        var u = JSON.parse(localStorage.getItem('ias-arena-ui') || '{}');
+        var night = u.theme === 'night' || ((u.theme || 'auto') === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = night ? 'night' : 'day';
+      } catch (e) { document.documentElement.dataset.theme = 'day'; }
+    </script>
+    <style>html[data-theme='night'] { background: #18201e; } html { background: #e6ece3; }</style>
   </head>
   <body>
     <div id="root"></div>

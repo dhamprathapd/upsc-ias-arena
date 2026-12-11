@@ -120,7 +120,7 @@ export const TABLES = [
       ['Abolition of Sati', 'சதி ஒழிப்பு', 'Lord William Bentinck', 'வில்லியம் பெண்டிங்க் பிரபு'],
       ['Vernacular Press Act', 'தாய்மொழிப் பத்திரிகைச் சட்டம்', 'Lord Lytton', 'லிட்டன் பிரபு'],
       ['Ilbert Bill', 'இல்பர்ட் மசோதா', 'Lord Ripon', 'ரிப்பன் பிரபு'],
-      ['Partition of Bengal (1905)', 'வங்கப் பிரிவினை (1905)', 'Lord Curzon', 'கர்சன் பிரபு'],
+      ['Partition of Bengal', 'வங்கப் பிரிவினை', 'Lord Curzon', 'கர்சன் பிரபு'],
     ],
   },
   {

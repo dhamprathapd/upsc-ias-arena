@@ -4,7 +4,7 @@ import * as P from '../lib/progress.js'
 import DaySheet from './DaySheet.jsx'
 import { nextUp, syllabusProgress, needsPractice, passed, PASS } from '../engine/path.js'
 import { loadBoard, topShare, rankCache } from '../lib/board.js'
-import { useNews, Headline } from '../news.jsx'
+import { useNews, useHeadlineLang, topHeadlines, Headline } from '../news.jsx'
 
 function RankLine({ ctx }) {
   const { sb, owner, s, t, go, sync } = ctx
@@ -33,21 +33,23 @@ function RankLine({ ctx }) {
 function NoticeBoard({ ctx }) {
   const { t, lang, go } = ctx
   const news = useNews()
-  const notices = news.items.filter((x) => x.k === 'upsc').slice(0, 5)
-  const today = news.items.filter((x) => x.k === 'ca').slice(0, 5)
+  const [hl] = useHeadlineLang(lang)
+  const toTamil = hl === 'en' ? '' : t('trLink')
+  const notices = topHeadlines(news.items.filter((x) => x.k === 'upsc'), hl, 5)
+  const today = topHeadlines(news.items.filter((x) => x.k === 'ca'), hl, 6)
   return (
     <div className="grid2">
       <section className="sheet pad board">
         <h2>{t('noticeBoard')}</h2>
         {news.state === 'loading' ? <p className="muted">{t('loading')}</p>
-          : notices.length ? <ul className="headlines">{notices.map((x) => <Headline key={x.u} x={x} lang={lang} showDate />)}</ul>
+          : notices.length ? <ul className="headlines">{notices.map((x) => <Headline key={x.u} x={x} lang={lang} showDate toTamil={toTamil} />)}</ul>
             : <p className="muted">{t(news.state === 'off' ? 'newsOff' : 'noNotices')}</p>}
         <a className="btn quiet sm" href="https://upsc.gov.in/" target="_blank" rel="noopener noreferrer">{t('openUpsc')}</a>
       </section>
       <section className="sheet pad">
         <h2>{t('caToday')}</h2>
         {news.state === 'loading' ? <p className="muted">{t('loading')}</p>
-          : today.length ? <ul className="headlines">{today.map((x) => <Headline key={x.u} x={x} lang={lang} showDate />)}</ul>
+          : today.length ? <ul className="headlines">{today.map((x) => <Headline key={x.u} x={x} lang={lang} showDate toTamil={toTamil} />)}</ul>
             : <p className="muted">{t(news.state === 'off' ? 'newsOff' : 'noNews')}</p>}
         <button className="btn quiet sm" onClick={() => go('news')}>{t('openNews')}</button>
       </section>

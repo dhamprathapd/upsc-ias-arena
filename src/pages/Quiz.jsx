@@ -59,6 +59,7 @@ function Result({ ctx, sess, qs }) {
           {gate && !pass && <button className="btn" onClick={() => run.remedial(sess.gate)}>{t('practiseTheseNow')}</button>}
           {sess.kind === 'remedial' && sess.gate && <button className="btn" onClick={again}>{t('takeTestAgain')}</button>}
           {test && !gate && f.weak.length > 0 && sess.kind !== 'pyq' && <button className="btn" onClick={() => run.weak(f.weak)}>{t('practiseWeakNow')}</button>}
+          {test && ctx.configured && <button className="btn quiet" onClick={() => closeSession('analysis')}>{t('coachTitle')}</button>}
           <button className="btn quiet" onClick={() => closeSession(sess.from)}>{t('exit')}</button>
         </div>
       </section>

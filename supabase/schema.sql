@@ -61,3 +61,13 @@ create table if not exists public.ias_news (
 );
 create index if not exists ias_news_d_idx on public.ias_news (d desc);
 alter table public.ias_news enable row level security;
+
+-- 4. AI COACH: how many analyses each person asked for on each day (India time), so the AI key cannot be overused.
+-- It has no access rules on purpose: only the site's own coach function, which uses the secret key, can read or write it.
+create table if not exists public.ias_ai_use (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  d date not null,
+  n integer not null default 0,
+  primary key (user_id, d)
+);
+alter table public.ias_ai_use enable row level security;

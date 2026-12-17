@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { TX, cx, ls } from '../ui.jsx'
 import * as P from '../lib/progress.js'
 import { parseImport, parseScore, mergeBank, SCORE_MIN, SCORE_MAX } from '../lib/pyq.js'
@@ -8,24 +9,41 @@ const PYQ_URL = 'https://upsc.gov.in/examinations/previous-question-papers'
 const PAPER_KEYS = ['gs1', 'csat']
 const loadBank = () => { const b = ls.json(BANK); return Array.isArray(b) ? b.filter((q) => q && q.id && q.q && Array.isArray(q.options)) : [] }
 
-// A score box that only saves a real score (between the lowest and highest marks possible).
+// A score box that saves only a finished, possible score (between the lowest and highest marks).
+// Nothing is saved while typing: the score is saved when the box is left, Enter is pressed, or the page is closed.
+// So typing 250 can never leave 25 behind, and an impossible score is refused in words.
 function ScoreBox({ value, label, onSave, t }) {
   const [text, setText] = useState(value)
-  const [bad, setBad] = useState(false)
+  const [focus, setFocus] = useState(false)
+  const [refused, setRefused] = useState('')
   const [seen, setSeen] = useState(value)
-  if (value !== seen) { setSeen(value); setText(value); setBad(false) } // changed on another device
-  const change = (e) => {
-    const v = e.target.value
-    setText(v)
-    const r = parseScore(v)
-    const typing = /^-?\d{0,3}(\.\d{0,2})?$/.test(v.trim()) && !/^-?\d{1,3}(\.\d{1,2})?$/.test(v.trim()) // "-", "96." : not finished yet
-    setBad(!r.ok && !typing)
-    if (r.ok) { setSeen(r.value); onSave(r.value) }
+  if (value !== seen) { setSeen(value); if (!focus) { setText(value); setRefused('') } } // changed on another device
+  const live = useRef({}); live.current = { text, value, focus, onSave }
+  // Leaving while the box still has the cursor: a possible score is not lost.
+  // Going to another page of the site ends this box; a refresh or a closed tab gives "pagehide", and the
+  // score is then written at once (flushSync), because nothing that waits would still run.
+  useEffect(() => {
+    const pending = () => { const c = live.current; if (!c.focus) return null; const r = parseScore(c.text); return r.ok && r.value !== c.value ? r.value : null }
+    const closing = () => { const v = pending(); if (v !== null) flushSync(() => live.current.onSave(v)) }
+    window.addEventListener('pagehide', closing)
+    return () => { window.removeEventListener('pagehide', closing); const v = pending(); if (v !== null) live.current.onSave(v) }
+  }, [])
+  const r = parseScore(text)
+  const typing = /^-?\d{0,3}(\.\d{0,2})?$/.test(text.trim()) && !/^-?\d{1,3}(\.\d{1,2})?$/.test(text.trim()) // "-", "96." : not finished yet
+  const bad = focus && !r.ok && !typing
+  const commit = () => {
+    setFocus(false)
+    const now = parseScore(text)
+    if (now.ok) { setText(now.value); setRefused(''); if (now.value !== value) { setSeen(now.value); onSave(now.value) } }
+    else { setRefused(text.trim().slice(0, 12)); setText(value) }
   }
   return (
     <span className="scorebox">
-      <input className={cx('field', bad && 'bad')} inputMode="decimal" value={text} aria-label={label} aria-invalid={bad} placeholder={t('score')} onChange={change} onBlur={() => { if (!parseScore(text).ok) { setText(value); setBad(false) } }} />
-      {bad && <span className="tape-text small" role="alert">{t('scoreRange', { min: SCORE_MIN, max: SCORE_MAX })}</span>}
+      <input className={cx('field', (bad || refused) && 'bad')} inputMode="decimal" value={text} aria-label={label} aria-invalid={bad || !!refused} placeholder={t('score')}
+        onFocus={() => { setFocus(true); setRefused('') }} onChange={(e) => { setText(e.target.value); setRefused('') }} onBlur={commit}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }} />
+      {refused ? <span className="tape-text small" role="alert">{t('scoreRefused', { v: refused, min: SCORE_MIN, max: SCORE_MAX })}</span>
+        : bad && <span className="tape-text small" role="alert">{t('scoreRange', { min: SCORE_MIN, max: SCORE_MAX })}</span>}
     </span>
   )
 }

@@ -255,10 +255,23 @@ export default function App() {
     const next = uid || 'guest'
     const prev = boxRef.current.owner
     if (prev === next) return
+    const before = boxRef.current.data // what was on the screen until now
     if (prev !== 'guest' && ctl.clean === prev) { ls.del(K.data(prev)); ls.del(K.board(prev)); if (sessRef.current?.owner === prev) { ls.del(K.session); setSession(null) } }
     ctl.clean = null
     clearTimeout(ctl.timer)
-    setBox({ owner: next, data: loadData(next) })
+    let data = loadData(next)
+    if (next === 'guest') {
+      // the sign-in page stays in the language that was in use. It is only shown: it is not a choice of the next person.
+      const { lang: _shown, ...st } = data.st
+      data = { ...data, lang: before.lang, st }
+    } else if (prev === 'guest') {
+      // a language chosen on the sign-in page stays after sign-in, unless this person chose one later somewhere else
+      // (st.lang is the time of a choice; the page's shown-only language has none)
+      const chosen = before.st.lang || 0, own = data.st.lang || 0
+      if (chosen > own) data = { ...data, lang: before.lang, st: { ...data.st, lang: chosen } }
+      else if (!chosen && !own && before.lang !== data.lang) data = { ...data, lang: before.lang }
+    }
+    setBox({ owner: next, data })
     if (next === 'guest') ls.del(K.owner); else ls.set(K.owner, next)
     setSync(next === 'guest' ? { state: 'off' } : { state: 'loading' })
     setGuestHas(false)
@@ -494,10 +507,45 @@ export default function App() {
   }
 
   const focus = (route.view === 'session' && !!mine) || (route.view === 'library' && !!route.parts[0]) // a test, or a book that is open
+  const locked = configured && owner === 'guest' // sign-in is required wherever it is set up
   const Page = PAGES[route.view]
   const syncLine = !configured ? t('savedBrowser') : owner === 'guest' ? t('savedGuest')
     : sync.state === 'error' ? t(sync.kind === 'offline' ? 'syncOffline' : 'syncError')
       : sync.state === 'saved' ? t('syncSaved', { time: fmtTime(sync.at, lang) }) : sync.state === 'loading' ? t('syncLoading') : t('syncSaving')
+
+  const switches = (
+    <>
+      <div className="seg" role="group" aria-label={t('language')}>
+        {[['en', 'English'], ['ta', 'தமிழ்'], ['both', t('langBoth')]].map(([k, n]) => <button key={k} className={cx(lang === k && 'on')} aria-pressed={lang === k} onClick={() => setLang(k)}>{n}</button>)}
+      </div>
+      <div className="seg" role="group" aria-label={t('theme')}>
+        {['day', 'night', 'auto'].map((k) => <button key={k} className={cx(ui.theme === k && 'on')} aria-pressed={ui.theme === k} onClick={() => setUi({ theme: k })}>{t('theme_' + k)}</button>)}
+      </div>
+      <div className="seg" role="group" aria-label={t('textSize')}>
+        {[0, 1, 2].map((k) => <button key={k} className={cx(ui.size === k && 'on', 'size' + k)} aria-pressed={ui.size === k} aria-label={t('textSize') + ' ' + (k + 1)} onClick={() => setUi({ size: k })}>{t('sizeLetter')}</button>)}
+      </div>
+    </>
+  )
+
+  // Sign-in is set up and nobody is signed in: nothing opens. Every address shows the sign-in page,
+  // and after signing in the person lands on the page they asked for.
+  if (locked) {
+    const SignIn = PAGES.account
+    return (
+      <div className="app gate">
+        <header className="gatebar">
+          <span className="brand">IAS Arena<small>{t('brandLine')}</small></span>
+          <div className="gate-tools">{switches}</div>
+        </header>
+        <main className="main" id="main">
+          {auth === 'pending' ? <p className="muted loading">{t('loading')}</p> : (
+            <Suspense fallback={<p className="muted loading">{t('loading')}</p>}><SignIn ctx={ctx} /></Suspense>
+          )}
+        </main>
+        {dialog && <Dialog d={dialog} lang={lang} onClose={closeDialog} />}
+      </div>
+    )
+  }
 
   return (
     <div className={cx('app', focus && 'focus', menu && 'menu-open')}>
@@ -516,15 +564,7 @@ export default function App() {
             ))}
           </nav>
           <div className="rail-foot">
-            <div className="seg" role="group" aria-label={t('language')}>
-              {[['en', 'English'], ['ta', 'தமிழ்'], ['both', t('langBoth')]].map(([k, n]) => <button key={k} className={cx(lang === k && 'on')} aria-pressed={lang === k} onClick={() => setLang(k)}>{n}</button>)}
-            </div>
-            <div className="seg" role="group" aria-label={t('theme')}>
-              {['day', 'night', 'auto'].map((k) => <button key={k} className={cx(ui.theme === k && 'on')} aria-pressed={ui.theme === k} onClick={() => setUi({ theme: k })}>{t('theme_' + k)}</button>)}
-            </div>
-            <div className="seg" role="group" aria-label={t('textSize')}>
-              {[0, 1, 2].map((k) => <button key={k} className={cx(ui.size === k && 'on', 'size' + k)} aria-pressed={ui.size === k} aria-label={t('textSize') + ' ' + (k + 1)} onClick={() => setUi({ size: k })}>{t('sizeLetter')}</button>)}
-            </div>
+            {switches}
             <a href="#/account" className={cx('acct', route.view === 'account' && 'on')} onClick={(e) => { e.preventDefault(); nav('account') }}>
               <b>{owner !== 'guest' ? (user?.email || t('nav_account')) : configured ? t('signIn') : t('nav_account')}</b>
               <span className={cx(sync.state === 'error' && owner !== 'guest' && 'warn')}>{syncLine}</span>

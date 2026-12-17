@@ -113,8 +113,8 @@ export default function Account({ ctx }) {
   return (
     <div className="stack">
       <section className="sheet pad">
-        <h1>{t('signIn')}</h1>
-        <TX v={tt('signInIntro')} lang={lang} className="read" />
+        <h1>{t('gateTitle')}</h1>
+        <TX v={tt('gateIntro')} lang={lang} className="read" />
         {authNote && <div className="gate warn" role="alert"><TX v={{ en: tt('linkProblem').en + ' ' + authNote, ta: tt('linkProblem').ta + ' ' + authNote }} lang={lang} /></div>}
         <form onSubmit={signIn} className="form" noValidate>
           <label className="field-label" htmlFor="email">{t('email')}</label>
@@ -132,11 +132,6 @@ export default function Account({ ctx }) {
           </div>
         </form>
         {note}
-      </section>
-      <section className="sheet pad">
-        <h2>{t('guestTitleShort')}</h2>
-        <TX v={tt('guestNote')} lang={lang} className="muted" />
-        <div className="row"><button className="btn quiet" onClick={reset}>{t('resetButton')}</button></div>
       </section>
     </div>
   )

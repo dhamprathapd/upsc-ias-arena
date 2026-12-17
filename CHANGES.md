@@ -1,3 +1,95 @@
+# What changed in version 2.3 (current affairs in Tamil and English)
+
+Folder name, file names, environment variables and database tables are the same as in version 2.2.
+Nothing new has to be set up for this version.
+
+## Changed
+
+- **Current affairs in Tamil and in English.** The news function now also reads PIB Chennai's Tamil
+  list of press releases. Every headline carries its language. A headline that is neither Tamil nor
+  English is left out, as before.
+- **The Current affairs page has a language choice: Tamil, English or both.** With both, each day
+  lists the Tamil headlines first and the English ones after them. The choice is kept in the browser.
+  Without a choice: English when the site is in English, Tamil and English otherwise. If the chosen
+  language has no headline, the other one is shown and the page says so.
+- **Home** shows Tamil headlines first in "Latest current affairs" when Tamil is part of the choice.
+
+## Added
+
+- **"Read in Tamil" link** next to each English press release (not for PDF notices). It opens the
+  official page through Google Translate. The page says that this is a machine translation.
+
+## Files in 2.3
+
+Changed: `api/news.js` (Tamil source, language of each headline), `src/news.jsx` (language choice,
+"Read in Tamil" link), `src/pages/News.jsx` (language chips, Tamil and English groups),
+`src/pages/Home.jsx` (order of the headlines), `src/data/text.js` (6 new texts, 1 reworded),
+`src/styles.css` (3 small rules), `scripts/check-news.mjs`, `scripts/check-text.mjs`, `README.md`,
+`CHANGES.md`, `package.json` and `package-lock.json` (version 2.3.0 only).
+
+New: none. Unchanged: everything else, including `supabase/schema.sql`, `vercel.json`, `.env.example`
+and all study data.
+
+# What changed in version 2.2 (sign-in first, English current affairs, AI coach)
+
+Folder name, file names, `package.json` scripts and the existing environment variables are the same as before.
+
+## Changed
+
+- **Sign-in first.** Without sign-in every address shows only the sign-in page. After sign-in the
+  page that was asked for opens. Guest mode is gone on the live site (the site still opens without
+  sign-in when Supabase is not configured, for local preview). Progress made earlier without an
+  account is offered as a copy after the first sign-in. Language, colours and text size can be
+  chosen on the sign-in page: a language chosen there stays after sign-in, and after sign-out the
+  page stays in the language that was in use.
+- **Current affairs in English only.** PIB's English feed was answering in Hindi. The news function
+  now reads PIB's English list of press releases first, then the feed, keeps only headlines written
+  in English, and falls back to the News On AIR feed (English) when PIB gives none. Hindi headlines
+  already stored are no longer shown. The daily call moved to about 23:00 India time so the day's
+  full list is stored.
+- **A clear message when the secret key is the wrong one.** If the key in
+  `SUPABASE_SERVICE_ROLE_KEY` is really the public key, `/api/news` now says so in `dbError`.
+
+## Added
+
+- **AI coach** on the Analysis page (and a button on the test result page). It reads a person's
+  scores by topic and recent tests and writes: what is going well, where marks are lost and why,
+  a plan for the next 7 days, and one thing to remember. Needs one AI key in Vercel
+  (`ANTHROPIC_API_KEY` or `GEMINI_API_KEY`), the secret key and the new table `ias_ai_use`
+  (README, steps 1, 2 and 5). Only a signed-in person can use it, 3 times a day; only numbers and
+  topic names are sent.
+
+## Fixed (the 3 new bugs from the re-test report of 11 December 2026)
+
+- NEW-1. The score box on Previous papers no longer saves while you type. Typing 250 used to leave
+  25, and -70 used to leave -7, without a word. The score is now saved when you leave the box or
+  press Enter. An impossible score is not saved: the earlier score comes back and a message says
+  which score was refused and the allowed range. A possible score is also kept when you refresh
+  or close the page while the cursor is still in the box.
+- NEW-2. The language, colours and text-size switches size each button to its word, so the Tamil
+  word for "Night" can no longer lose its last letter behind the next button. If the words do not
+  fit on one line, the buttons go to a second line instead of overlapping.
+- NEW-3. The current affairs page said "English" but showed Hindi headlines. See "Current affairs
+  in English only" above.
+
+## Files in 2.2
+
+New: `api/coach.js`, `src/lib/coach.js`, `scripts/check-coach.mjs`.
+
+Changed: `api/news.js` (English-only sources and filter, wrong-key message), `src/App.jsx`
+(sign-in wall), `src/pages/Account.jsx` (sign-in page text), `src/pages/Analysis.jsx` (AI coach),
+`src/pages/Quiz.jsx` (AI coach button on the result page), `src/pages/Papers.jsx` (score box),
+`src/pages/News.jsx` and `src/news.jsx` (English-only), `src/data/text.js` (new texts in English
+and Tamil, three unused texts removed), `src/styles.css` (switches, sign-in page, coach report),
+`supabase/schema.sql` (new table `ias_ai_use`), `vercel.json` (time of the daily news call, 60
+seconds for the coach function), `.env.example`, `package.json` (version 2.2.0, test script) and
+`package-lock.json` (version number only, no package added or changed), `scripts/check-news.mjs`,
+`scripts/check-text.mjs`, `README.md`, `CHANGES.md`.
+
+Unchanged: everything else, including all study data (`src/data/syllabus.js`, `notes.js`,
+`facts.js`, `tricks.js`, `mains.js`), `src/engine/`, the other pages, the other files in `src/lib/`,
+`public/`, `index.html`, `vite.config.js`.
+
 # What changed in version 2.1 (reading room)
 
 - **Library page.** Add PDF files you downloaded yourself. They are kept in your browser and open

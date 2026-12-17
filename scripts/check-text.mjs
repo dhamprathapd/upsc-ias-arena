@@ -40,7 +40,7 @@ for (const [k, v] of Object.entries(TEXT)) {
   const holes = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join()
   if (holes(v[0]) !== holes(v[1])) bad(`text "${k}" has different {placeholders} in the two languages`)
   if (!used.has(k) && !quoted.has(k)) bad(`text "${k}" is defined but never used`)
-  if (!(!/[A-Za-z]{4,}/.test(v[1].replace(/\{\w+\}/g, '').replace(/UPSC|CSAT|JSON|README|supabase\/schema\.sql|upsc\.gov\.in|ncert\.nic\.in|gs1|csat|PIB|Google Drive|Drive|NCERT|ePathshala|Textbooks|PDF/g, '')))) bad(`text "${k}" has English words in its Tamil version: ${v[1]}`)
+  if (!(!/[A-Za-z]{4,}/.test(v[1].replace(/\{\w+\}/g, '').replace(/IAS Arena|News On AIR|UPSC|CSAT|JSON|README|supabase\/schema\.sql|upsc\.gov\.in|ncert\.nic\.in|gs1|csat|PIB|Google Drive|Google|Drive|NCERT|ePathshala|Textbooks|PDF/g, '')))) bad(`text "${k}" has English words in its Tamil version: ${v[1]}`)
 }
 
 for (const p of PAPERS) for (const n of p.nodes) if (!READ_TA[n.read]) bad(`the book list of ${n.id} has no Tamil version`)

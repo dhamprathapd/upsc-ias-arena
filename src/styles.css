@@ -87,6 +87,20 @@ li { margin-bottom: 0.45rem; }
 /* ---------- frame ---------- */
 .app { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); min-height: 100vh; }
 .app.focus { display: block; }
+/* the AI coach's answer on the Analysis page */
+.coach-report { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.coach-report.dim { opacity: 0.55; }
+.coach-report h3 { margin: 1.1rem 0 0.35rem; }
+.coach-report ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
+.coach-report .plain { padding-left: 0; }
+.coach-weak > li, .coach-plan > li { margin-top: 0.7rem; }
+.coach-weak p { margin: 0.15rem 0 0; }
+/* the sign-in screen: shown instead of the whole site until someone signs in */
+.app.gate { display: block; }
+.gatebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.5rem; max-width: 40rem; margin: 0 auto; padding: 1.6rem clamp(1rem, 3.5vw, 3rem) 0; }
+.gatebar .brand { padding: 0; }
+.gate-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.app.gate .main { max-width: 40rem; margin: 0 auto; padding-top: 1.4rem; }
 .rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1.6rem 1rem 1rem; display: flex; flex-direction: column; gap: 1.4rem; border-right: 1px solid var(--rule); }
 .brand { background: none; border: 0; padding: 0 0.75rem; text-align: left; font-family: var(--read); font-size: 1.4rem; font-weight: 650; color: var(--ink); line-height: 1.2; }
 .brand small { display: block; font-family: var(--ui); font-size: 0.8125rem; font-weight: 400; color: var(--ink-2); margin-top: 0.15rem; }
@@ -95,8 +109,10 @@ li { margin-bottom: 0.45rem; }
 .rail nav a:hover { color: var(--ink); }
 .rail nav a.on { background: var(--sheet); border-left-color: var(--pen); color: var(--ink); font-weight: 600; }
 .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; }
-.seg { display: flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
-.seg button { flex: 1; background: none; border: 0; padding: 0.3rem 0.35rem; font-size: 0.875rem; color: var(--ink-2); line-height: 1.5; }
+/* each button is at least as wide as its own word and shares the spare room equally, so a long Tamil word
+   (தானியங்கி) cannot squeeze its neighbour; if the words ever do not fit in one line, they wrap and nothing is cut */
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.seg button { flex: 1 1 auto; min-width: max-content; background: none; border: 0; padding: 0.3rem 0.45rem; font-size: 0.875rem; color: var(--ink-2); line-height: 1.5; white-space: nowrap; }
 .seg button + button { border-left: 1px solid var(--rule); }
 .seg button.on { background: var(--pen-soft); color: var(--ink); font-weight: 600; }
 .seg .size0 { font-size: 0.8125rem; } .seg .size1 { font-size: 0.9375rem; } .seg .size2 { font-size: 1.0625rem; }
@@ -190,6 +206,9 @@ th.num, td.num { text-align: right; padding-right: 0; padding-left: 0.6rem; }
 .headlines li:first-child { border-top: 0; }
 .headline a { font-family: var(--read); display: block; }
 .headline .muted { font-size: 0.8125rem; }
+.headline a.tr { display: inline; font-family: var(--ui); margin-left: 0.7rem; white-space: nowrap; }
+.hlgroup h3 { font-size: 0.875rem; color: var(--ink-2); margin: 0.9rem 0 0; }
+.hlgroup:first-of-type h3 { margin-top: 0.5rem; }
 .board { background: var(--buff); border-color: var(--buff-edge); color: var(--buff-ink); }
 .board .muted, .board a:not(.btn) { color: inherit; }
 .board .headlines li { border-color: var(--buff-edge); }

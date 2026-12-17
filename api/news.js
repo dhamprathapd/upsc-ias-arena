@@ -1,25 +1,28 @@
-// Vercel Function: GET /api/news?days=14
-//
-// Reads the news feeds below (Press Information Bureau and UPSC; News On AIR if PIB gives nothing),
-// keeps each headline and its link, and returns the last few days.
+// Headlines for the current affairs page and the UPSC notice board, in Tamil and in English.
+// Reads official sources, keeps only headlines written in the language each source is meant to give,
+// and returns { d, k, t, u, l } rows:
+// d = day (India time), k = kind ('ca' or 'upsc'), t = headline, u = link, l = language ('ta' or 'en').
 // If a Supabase secret key is set (see README), every headline is also stored once in the table
-// ias_news under the day it was first seen, so the site builds a day-by-day record.
-// Only the headline and the link are kept: no article text, so the table stays very small,
-// and rows older than KEEP_DAYS are deleted.
-//
-// The response is cached for 30 minutes, so the feeds are read at most twice an hour however
+// ias_news, and rows older than KEEP_DAYS are deleted.
+// The answer is cached for 30 minutes, so the sources are read at most twice an hour however
 // many people open the site. vercel.json also calls this once a day, so a day with no visitors is still stored.
 
-// Add or remove feeds here. kind 'ca' = current affairs page, 'upsc' = notice board on Home.
-// url may list more than one address for the same feed: they are tried in order.
-// backup: true = read only when the current-affairs feeds above it gave no headline at all.
+// Add or remove sources here. kind 'ca' = current affairs page, 'upsc' = notice board on Home.
+// lang = the language the source must give ('en' or 'ta'): a headline in any other language is left out.
+// url may list more than one address for the same source: they are tried in order until one gives headlines in that language.
+// An address may be an RSS or Atom feed, or a web page that lists press releases (PIB).
+// link = added to each link of a PIB page, so that the release opens in the same language.
+// backup: true = used only when the current-affairs sources of the same language gave no headline at all.
 export const FEEDS = [
-  // Press Information Bureau, English press releases
-  { id: 'pib', kind: 'ca', url: ['https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3', 'https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3'] },
+  // Press Information Bureau: the English list of today's press releases, then its feed.
+  // (In December 2026 the feed answered in Hindi whatever language was asked for, so the page comes first.)
+  { id: 'pib', kind: 'ca', lang: 'en', url: ['https://www.pib.gov.in/allRel.aspx?reg=3&lang=1', 'https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3'] },
+  // Press Information Bureau, Chennai: the Tamil list of today's press releases (reg=6 is Chennai, lang=11 is Tamil).
+  { id: 'pibta', kind: 'ca', lang: 'ta', max: 30, link: '&reg=6&lang=11', url: ['https://www.pib.gov.in/allRel.aspx?reg=6&lang=11'] },
   // Union Public Service Commission, official feed
-  { id: 'upsc', kind: 'upsc', url: ['https://www.upsc.gov.in/rss-feed/'] },
-  // News On AIR (Akashvani), national feed
-  { id: 'air', kind: 'ca', backup: true, max: 25, url: ['https://newsonair.gov.in/rss-feeds/'] },
+  { id: 'upsc', kind: 'upsc', lang: 'en', url: ['https://www.upsc.gov.in/rss-feed/'] },
+  // News On AIR (Akashvani), national feed in English
+  { id: 'air', kind: 'ca', lang: 'en', backup: true, max: 25, url: ['https://newsonair.gov.in/rss-feeds/'] },
 ]
 
 export const KEEP_DAYS = 120 // how long headlines stay in the database
@@ -28,7 +31,10 @@ const TIMEOUT_MS = 6000
 const IST_MS = 5.5 * 3600 * 1000
 
 // A current-affairs headline that is about UPSC itself goes on the notice board too.
-const UPSC_WORDS = /\b(UPSC|Union Public Service Commission|Civil Services? \(?(Main|Preliminary|Examination)|Civil Services Exam|Indian Forest Service \(?(Main|Preliminary|Examination)|Engineering Services Examination|Combined Defence Services Examination|National Defence Academy and Naval Academy Examination)/i
+const UPSC_EN = /\b(UPSC|Union Public Service Commission|Civil Services? \(?(Main|Preliminary|Examination)|Civil Services Exam|Indian Forest Service \(?(Main|Preliminary|Examination)|Engineering Services Examination|Combined Defence Services Examination|National Defence Academy and Naval Academy Examination)/i
+// the same in Tamil headlines: "UPSC" written in Tamil letters, and the Tamil name of the Commission
+const UPSC_TA = /யுபிஎஸ்சி|யு\.பி\.எஸ்\.சி|மத்திய அரசுப் பணியாளர் தேர்வாணைய/
+const UPSC_WORDS = { test: (t) => UPSC_EN.test(t) || UPSC_TA.test(t) }
 
 export const istDate = (ms) => new Date(ms + IST_MS).toISOString().slice(0, 10)
 
@@ -94,29 +100,82 @@ export function parseFeed(xml, feed, nowMs) {
   return out
 }
 
+// The language a headline is written in: 'ta', 'en', or '' for anything else.
+// Tamil: at least 3 of every 10 characters are Tamil (Tamil headlines often carry English names such as
+// GST or IIT Madras, and Tamil vowel signs are counted with the letters). English: at least 7 of every 10 are
+// Latin letters. A headline with more than 3 in 10 letters of another script (Hindi, Urdu) is left out,
+// because the site shows headlines in Tamil and English only.
+export function langOf(text) {
+  const s = String(text || '')
+  const latin = (s.match(/\p{Script=Latin}/gu) || []).length
+  const tamil = (s.match(/\p{Script=Tamil}/gu) || []).length
+  const other = (s.match(/\p{L}/gu) || []).filter((ch) => !/\p{Script=Latin}|\p{Script=Tamil}/u.test(ch)).length
+  const all = latin + tamil + other
+  if (all < 3 || other / all > 0.3) return ''
+  return tamil / all >= 0.3 ? 'ta' : latin / all >= 0.7 ? 'en' : ''
+}
+export const isEnglish = (text) => langOf(text) === 'en'
+export const isTamil = (text) => langOf(text) === 'ta'
+
+// A web page that lists press releases as links (PIB "All releases") -> [{ d, k, t, u }], all dated today (India time).
+export function parsePage(html, feed, nowMs, pageUrl) {
+  const today = istDate(nowMs)
+  const out = [], seen = new Set()
+  const links = String(html || '').match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || []
+  for (const a of links) {
+    const href = (a.match(/\bhref\s*=\s*["']([^"']+)["']/i) || [])[1] || ''
+    const id = (clean(href).match(/PressRele[a-z]*\.aspx\?[^#]*\bPRID=(\d{5,9})/i) || [])[1]
+    if (!id || seen.has(id)) continue
+    let t = clean(a.replace(/^<a\b[^>]*>/i, '').replace(/<\/a>$/i, ''))
+    if (t.length < 12) t = clean((a.match(/\btitle\s*=\s*"([^"]{12,})"/i) || [])[1] || '')
+    if (t.length < 12) continue
+    let u = ''
+    try { u = new URL(clean(href), pageUrl).href } catch { continue }
+    if (feed.link && !/[?&]lang=/i.test(u)) u += feed.link
+    if (!/^https?:\/\//i.test(u) || u.length > 500) continue
+    if (t.length > 220) t = t.slice(0, 217).trimEnd() + '…'
+    seen.add(id)
+    out.push({ d: today, k: feed.kind === 'ca' && UPSC_WORDS.test(t) ? 'upsc' : feed.kind, t, u })
+    if (out.length >= (feed.max || PER_FEED)) break
+  }
+  return out
+}
+
+const isFeed = (body) => /<(rss|feed|rdf:RDF)\b|<item\b|<entry\b/i.test(String(body || '').slice(0, 4000)) || /<item\b[\s\S]*?<\/item>/i.test(String(body || ''))
+
 async function timed(fetchFn, url, init) {
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS)
   try { return await fetchFn(url, { ...init, signal: ctl.signal }) } finally { clearTimeout(timer) }
 }
 
-// Tries each address of a feed until one gives headlines.
+// Tries each address of a source until one gives headlines in the language of that source.
+// notEnglish (or notTamil) counts the headlines left out because they were in another language.
 async function readFeed(fetchFn, feed, nowMs) {
+  const want = feed.lang === 'ta' ? 'ta' : 'en'
   let best = { ok: false, error: 'no address', items: [] }
   for (const url of [].concat(feed.url)) {
     let r
     try {
-      const res = await timed(fetchFn, url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IASArenaNews/1.0)', Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' } })
-      if (res.ok) { const items = parseFeed(await res.text(), feed, nowMs); r = { ok: true, count: items.length, items } }
-      else r = { ok: false, error: `HTTP ${res.status}`, items: [] }
+      const res = await timed(fetchFn, url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IASArenaNews/1.0)', Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html, */*', 'Accept-Language': want === 'ta' ? 'ta-IN,ta;q=0.9,en;q=0.5' : 'en-IN,en;q=0.9' } })
+      if (res.ok) {
+        const body = await res.text()
+        const all = isFeed(body) ? parseFeed(body, feed, nowMs) : parsePage(body, feed, nowMs, url)
+        const items = all.filter((x) => langOf(x.t) === want)
+        r = { ok: true, count: items.length, items }
+        if (all.length > items.length) r[want === 'ta' ? 'notTamil' : 'notEnglish'] = all.length - items.length
+      } else r = { ok: false, error: `HTTP ${res.status}`, items: [] }
     } catch (e) {
       r = { ok: false, error: e?.name === 'AbortError' ? 'timed out' : String(e?.message || e), items: [] }
     }
     if (r.items.length) { best = r; break }
     if (!best.ok) best = r // keep an address that answered (even with nothing new); otherwise remember the latest error
   }
-  return { id: feed.id, ...best }
+  return { id: feed.id, lang: want, ...best }
 }
+
+// Adds the language to each row and leaves out rows that are in neither Tamil nor English.
+const withLang = (rows) => rows.map((x) => ({ d: x.d, k: x.k, t: x.t, u: x.u, l: langOf(x.t) })).filter((x) => x.l)
 
 function database(env) {
   const url = String(env.SUPABASE_URL || env.VITE_SUPABASE_URL || '').replace(/\/+$/, '')
@@ -127,7 +186,13 @@ function database(env) {
 async function store(fetchFn, db, items, days, nowMs) {
   if (items.length) {
     const ins = await timed(fetchFn, `${db.url}?on_conflict=u`, { method: 'POST', headers: { ...db.headers, Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(items) })
-    if (!ins.ok) throw new Error(`saving headlines failed: HTTP ${ins.status} ${(await ins.text()).slice(0, 200)}`)
+    if (!ins.ok) {
+      const why = (await ins.text()).slice(0, 200)
+      if ((ins.status === 401 || ins.status === 403) && /row-level security|permission denied|JWT|api key/i.test(why)) {
+        throw new Error('headlines were not saved: the key in SUPABASE_SERVICE_ROLE_KEY is not the service_role (secret) key of this Supabase project. Supabase treated it as the public key. Put the service_role or sb_secret key there and redeploy.')
+      }
+      throw new Error(`saving headlines failed: HTTP ${ins.status} ${why}`)
+    }
   }
   await timed(fetchFn, `${db.url}?d=lt.${istDate(nowMs - KEEP_DAYS * 86400000)}`, { method: 'DELETE', headers: { ...db.headers, Prefer: 'return=minimal' } })
   const sel = await timed(fetchFn, `${db.url}?select=d,k,t,u&d=gte.${istDate(nowMs - (days - 1) * 86400000)}&order=d.desc,id.desc&limit=1500`, { headers: db.headers })
@@ -138,18 +203,18 @@ async function store(fetchFn, db, items, days, nowMs) {
 // Everything the function does, with fetch, env and the clock passed in so it can be tested.
 export async function collect({ days = 14, env = {}, fetchFn = fetch, nowMs = Date.now(), feeds = FEEDS } = {}) {
   const span = Math.min(KEEP_DAYS, Math.max(1, Math.floor(days) || 14))
-  const main = feeds.filter((f) => !f.backup)
-  const results = await Promise.all(main.map((f) => readFeed(fetchFn, f, nowMs)))
-  // backup feeds are read only when no current-affairs feed gave a headline
-  if (!results.some((r, i) => main[i].kind === 'ca' && r.items.length > 0)) {
-    results.push(...await Promise.all(feeds.filter((f) => f.backup).map((f) => readFeed(fetchFn, f, nowMs))))
-  }
+  // every source is read at the same time; a backup source is used only when no other current-affairs source
+  // of the same language gave a headline
+  const all = await Promise.all(feeds.map((f) => readFeed(fetchFn, f, nowMs)))
+  const haveMain = (lang) => all.some((r, i) => !feeds[i].backup && feeds[i].kind === 'ca' && r.lang === lang && r.items.length > 0)
+  const results = all.map((r, i) => (feeds[i].backup ? { ...r, backup: true, used: !haveMain(r.lang) } : r))
   const seen = new Set()
-  const fresh = results.flatMap((r) => r.items).filter((x) => !seen.has(x.u) && seen.add(x.u))
-  const out = { ok: true, at: new Date(nowMs).toISOString(), days: span, stored: false, feeds: results.map(({ items, ...r }) => r), items: fresh }
+  const fresh = results.filter((r) => !r.backup || r.used).flatMap((r) => r.items).filter((x) => !seen.has(x.u) && seen.add(x.u))
+  const out = { ok: true, at: new Date(nowMs).toISOString(), days: span, stored: false, feeds: results.map(({ items, ...r }) => r), items: withLang(fresh) }
   const db = database(env)
   if (db) {
-    try { out.items = await store(fetchFn, db, fresh, span, nowMs); out.stored = true } catch (e) { out.dbError = String(e?.message || e) }
+    // rows in other languages (stored before this rule) are left out here and age out of the table by themselves
+    try { out.items = withLang(await store(fetchFn, db, fresh, span, nowMs)); out.stored = true } catch (e) { out.dbError = String(e?.message || e) }
   }
   return out
 }

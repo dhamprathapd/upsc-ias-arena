@@ -2,6 +2,21 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!api/|assets/).*)", "destination": "/index.html" }],
-  "crons": [{ "path": "/api/news", "schedule": "30 0 * * *" }]
+  "rewrites": [
+    {
+      "source": "/((?!api/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/news",
+      "schedule": "30 17 * * *"
+    }
+  ],
+  "functions": {
+    "api/coach.js": {
+      "maxDuration": 60
+    }
+  }
 }
